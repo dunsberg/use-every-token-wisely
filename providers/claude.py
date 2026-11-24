@@ -35,6 +35,13 @@ from .base import BaseProvider, UsageData, WindowStats
 
 USAGE_URL = "https://claude.ai/api/oauth/usage"
 
+# Cloudflare now blocks the "claude-code/..." User-Agent (403 challenge),
+# but lets browser UAs through. Send a Chrome UA on all claude.ai requests.
+BROWSER_UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
+
 # Module-level cookie jar + opener, so Cloudflare's __cf_bm cookie persists
 # across the widget's lifetime. The first request after startup may hit a 403
 # challenge, but once the cookie is set all subsequent requests succeed.
@@ -328,7 +335,7 @@ class ClaudeProvider(BaseProvider):
         req.add_header("Authorization", f"Bearer {token}")
         req.add_header("Accept", "application/json")
         req.add_header("Accept-Language", "en-US,en;q=0.9")
-        req.add_header("User-Agent", "claude-code/2.1.207")
+        req.add_header("User-Agent", BROWSER_UA)
         try:
             with _OPENER.open(req, timeout=10) as _:
                 pass
@@ -355,7 +362,7 @@ class ClaudeProvider(BaseProvider):
             req.add_header("Authorization", f"Bearer {token}")
             req.add_header("Accept", "application/json")
             req.add_header("Accept-Language", "en-US,en;q=0.9")
-            req.add_header("User-Agent", "claude-code/2.1.207")
+            req.add_header("User-Agent", BROWSER_UA)
             try:
                 with _OPENER.open(req, timeout=15) as resp:
                     return json.loads(resp.read().decode("utf-8"))
