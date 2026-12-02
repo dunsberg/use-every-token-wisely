@@ -10,7 +10,7 @@ It's a personal project, fairly rough around the edges, but it works for my dail
 ![Windows](https://img.shields.io/badge/platform-Windows-blue)
 ![macOS](https://img.shields.io/badge/platform-macOS-silver)
 
-![Screenshot](docs/widget.png)
+![Screenshot](docs/widget-2026-12.png)
 
 ## Privacy
 
