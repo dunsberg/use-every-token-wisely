@@ -1,6 +1,6 @@
 # ⚡Use Every Token Wisely⚡
 
-A small desktop widget that shows your AI usage quotas for Claude, ChatGPT, ZCode, Kimi, and Trae — so you have a rough idea of how much you have left before the next reset.
+A small desktop widget that shows your AI usage quotas for Claude, ChatGPT, ZCode, Kimi, and Antigravity — so you have a rough idea of how much you have left before the next reset.
 
 It's a personal project, fairly rough around the edges, but it works for my daily use. Feel free to try it or adapt it.
 
@@ -35,7 +35,7 @@ For step-by-step instructions, desktop shortcuts, and boot auto-launch, see **[I
 - Translucent, frameless, stays on top — drag it wherever you want
 - Collapsible cards — hide services you don't use
 - Percentage text turns red when you're below 10% remaining
-- Credits balance shown for Claude and ChatGPT when available
+- Credits balance shown for Claude, ChatGPT, and Antigravity when available
 
 ## Supported Services
 
@@ -45,7 +45,7 @@ For step-by-step instructions, desktop shortcuts, and boot auto-launch, see **[I
 | **ChatGPT** | Working | ChatGPT codex/usage API using the OAuth token from `~/.codex/auth.json` |
 | **ZCode** | Working | BigModel quota API using the API key from `~/.zcode/v2/config.json` |
 | **Kimi** | Working | Kimi membership API using the access token from `~/.kimi-desktop/` |
-| **Trae** | Limited | Shows plan tier only — Trae's quota API uses proprietary signing that this widget can't replicate yet |
+| **Antigravity** | Working | Antigravity's local language server (localhost) — the same data its usage popover shows |
 
 No API keys to configure — credentials are read from each tool's existing local install.
 
@@ -64,7 +64,7 @@ No API keys to configure — credentials are read from each tool's existing loca
 ## Known Limitations
 
 - Claude's API is behind Cloudflare; occasional failures can happen, but the widget retries automatically
-- Trae quota data is not available (proprietary API signing)
+- Antigravity quota needs the Antigravity app to be running (the widget reads its local language server)
 - Codex's rate limit structure has changed over time; the widget adapts but may miss windows if the API changes again
 - macOS support is implemented but not as thoroughly tested as Windows
 

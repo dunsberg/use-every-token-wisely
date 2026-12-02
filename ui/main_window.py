@@ -30,11 +30,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from providers.antigravity import AntigravityProvider
 from providers.base import BaseProvider
 from providers.claude import ClaudeProvider
 from providers.codex import CodexProvider
 from providers.kimi import KimiProvider
-from providers.trae import TraeProvider
 from providers.zcode import ZCodeProvider
 from ui import styles
 from ui.usage_card import ServiceCard
@@ -210,7 +210,7 @@ class MainWindow(QMainWindow):
             ("ChatGPT", CodexProvider),
             ("ZCode", ZCodeProvider),
             ("Kimi", KimiProvider),
-            ("Trae", TraeProvider),
+            ("Antigravity", AntigravityProvider),
         ]:
             b = budgets.get(name, {})
             kwargs = {}
@@ -579,7 +579,7 @@ class MainWindow(QMainWindow):
         msg.setText(
             "<h3 align='center'>⚡Use Every Token Wisely⚡</h3>"
             "<p align='center'>Real-time AI usage monitor for</p>"
-            "<p align='center'><b>Claude · ChatGPT · ZCode · Kimi · Trae</b></p>"
+            "<p align='center'><b>Claude · ChatGPT · ZCode · Kimi · Antigravity</b></p>"
             "<br>"
             "<p align='center'>github.com/dunsberg/use-every-token-wisely</p>"
             "<p align='center'><b>MIT License</b></p>"

@@ -1,10 +1,10 @@
 """QSS stylesheets and color tokens for the usage monitor.
 
 Service color schemes on a frosted-glass base:
-  - ZCODE  → blue + white
+  - ZCode  → blue + white
   - Claude → orange + white
   - ChatGPT  → black + white
-  - TRAE   → deep green + white
+  - Antigravity → green + white
 
 Progress bars show REMAINING usage (the unfilled portion), so a full bar means
 plenty of quota left and a near-empty bar means almost used up. No red warning
@@ -38,12 +38,12 @@ SERVICE_COLORS = {
         "card_bg": "rgba(250, 250, 250, 0.45)",
         "text_dark": "#1a1a1a",
     },
-    "Trae": {
-        "primary": "#2e7d4f",
-        "primary_light": "#4ea870",
-        "border": "rgba(46, 125, 79, 0.25)",
-        "card_bg": "rgba(237, 247, 240, 0.45)",
-        "text_dark": "#1a4a2e",
+    "Antigravity": {
+        "primary": "#34a853",
+        "primary_light": "#5ec97e",
+        "border": "rgba(52, 168, 83, 0.25)",
+        "card_bg": "rgba(238, 248, 241, 0.45)",
+        "text_dark": "#1a5c2e",
     },
     "Kimi": {
         "primary": "#7c3aed",

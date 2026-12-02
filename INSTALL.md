@@ -6,7 +6,7 @@ Python 3.12 or newer. If you don't have it:
 - **Windows:** [python.org](https://www.python.org/downloads/) — check "Add Python to PATH" during install
 - **macOS:** `brew install python` or [python.org](https://www.python.org/downloads/)
 
-You'll also need at least one of these installed and logged in: [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [ChatGPT/Codex](https://github.com/openai/codex), [ZCode](https://z.ai), [Kimi](https://kimi.com), or [Trae](https://www.trae.cn/).
+You'll also need at least one of these installed and logged in: [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [ChatGPT/Codex](https://github.com/openai/codex), [ZCode](https://z.ai), [Kimi](https://kimi.com), or [Antigravity](https://antigravity.google/).
 
 ## Windows
 
@@ -52,4 +52,4 @@ This creates a `.command` file. The first time, right-click → **Open** to bypa
 
 **Claude keeps erroring** — Cloudflare sometimes blocks the request. The widget retries on its own; if it's stuck, try right-click → **Refresh now**.
 
-**Trae shows "Free Plan N/A"** — Expected. Trae's quota API uses proprietary signing this widget can't replicate yet.
+**Antigravity shows "Cannot reach Antigravity"** — The Antigravity app needs to be running; the widget reads quotas from its local language server. Start Antigravity and refresh.

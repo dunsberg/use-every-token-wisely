@@ -65,7 +65,7 @@ def _create_windows_shortcut():
     shell_link.SetPath(str(PYTHON_EXE))
     shell_link.SetArguments(f'"{MAIN_PY}"')
     shell_link.SetWorkingDirectory(str(PROJECT_DIR))
-    shell_link.SetDescription("AI usage monitor for ZCODE, Claude, Codex, TRAE")
+    shell_link.SetDescription("AI usage monitor for Claude, ChatGPT, ZCode, Kimi, Antigravity")
     if icon_path.exists():
         shell_link.SetIconLocation(str(icon_path), 0)
 
