@@ -122,7 +122,8 @@ class AntigravityProvider(BaseProvider):
         groups = (quota.get("response") or {}).get("groups") or []
 
         # The Gemini group drives the main 5h / 7d bars; every other group
-        # (e.g. "Claude and GPT models") becomes an extra row prefixed 3P.
+        # (e.g. "Claude and GPT models") becomes an extra row prefixed with
+        # the group's model initials (C&G), or 3P for unknown groups.
         main_group = None
         extras: list[WindowStats] = []
         for group in groups:
@@ -131,10 +132,11 @@ class AntigravityProvider(BaseProvider):
             if main_group is None and ("gemini" in name or not extras):
                 main_group = buckets
                 continue
+            prefix = "C&G" if ("claude" in name and "gpt" in name) else "3P"
             for bucket in buckets:
                 ws = self._bucket_to_window(bucket, "")
                 if ws is not None:
-                    ws.label = f"3P {ws.label}"
+                    ws.label = f"{prefix} {ws.label}"
                     extras.append(ws)
 
         for bucket in main_group or []:
