@@ -123,7 +123,7 @@ class AntigravityProvider(BaseProvider):
 
         # The Gemini group drives the main 5h / 7d bars; every other group
         # (e.g. "Claude and GPT models") becomes an extra row prefixed with
-        # the group's model initials (C&G), or 3P for unknown groups.
+        # the group's model initials (CG — no "&", QLabel eats it), or 3P.
         main_group = None
         extras: list[WindowStats] = []
         for group in groups:
@@ -132,7 +132,7 @@ class AntigravityProvider(BaseProvider):
             if main_group is None and ("gemini" in name or not extras):
                 main_group = buckets
                 continue
-            prefix = "C&G" if ("claude" in name and "gpt" in name) else "3P"
+            prefix = "CG" if ("claude" in name and "gpt" in name) else "3P"
             for bucket in buckets:
                 ws = self._bucket_to_window(bucket, "")
                 if ws is not None:
