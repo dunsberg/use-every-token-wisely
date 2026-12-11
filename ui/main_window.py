@@ -41,7 +41,6 @@ from ui.usage_card import ServiceCard
 
 REFRESH_INTERVAL_SEC = 5 * 60  # 5 minutes
 COUNTDOWN_TICK_MS = 1000
-PULSE_THRESHOLD = 10  # last N seconds: countdown pulses
 
 
 class FrostedFrame(QFrame):
@@ -255,21 +254,8 @@ class MainWindow(QMainWindow):
         root = FrostedFrame(radius=16)
         root.setStyleSheet(styles.WINDOW_QSS)
         layout = QVBoxLayout(root)
-        layout.setContentsMargins(18, 14, 18, 16)
-        layout.setSpacing(10)
-
-        # Title (centered on its own line).
-        title = QLabel("⚡Use Every Token Wisely⚡")
-        title.setObjectName("title")
-        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(title)
-
-        # Countdown on its own line, centered, below the title.
-        self.countdown_label = QLabel('<span style="color: rgba(0,0,0,0.50);">Refresh in: --:--</span>')
-        self.countdown_label.setObjectName("countdown")
-        self.countdown_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.countdown_label.setTextFormat(Qt.TextFormat.RichText)
-        layout.addWidget(self.countdown_label)
+        layout.setContentsMargins(12, 10, 12, 10)
+        layout.setSpacing(8)
 
         # Service cards.
         for _name, _provider, card in self._providers:
@@ -431,34 +417,10 @@ class MainWindow(QMainWindow):
         self._seconds_to_refresh -= 1
         if self._seconds_to_refresh <= 0:
             self.refresh_now()
-        else:
-            self._update_countdown_label()
-
-    def _update_countdown_label(self) -> None:
-        m, s = divmod(self._seconds_to_refresh, 60)
-        time_str = f"{m:02d}:{s:02d}"
-        if self._seconds_to_refresh <= PULSE_THRESHOLD:
-            # Only the number turns purple; "Refresh in:" stays normal.
-            html = (
-                f'<span style="color: rgba(0,0,0,0.50);">Refresh in: </span>'
-                f'<span style="color: #8b3df0; font-weight: bold;">{time_str}</span>'
-            )
-            self.countdown_label.setText(html)
-            # Gentle shake
-            offset = 2 if (self._seconds_to_refresh % 2 == 0) else -2
-            self.countdown_label.setContentsMargins(10 + offset, 0, 10 - offset, 0)
-        else:
-            html = (
-                f'<span style="color: rgba(0,0,0,0.50);">Refresh in: </span>'
-                f'<span style="color: rgba(0,0,0,0.50); font-weight: bold;">{time_str}</span>'
-            )
-            self.countdown_label.setText(html)
-            self.countdown_label.setContentsMargins(10, 0, 10, 0)
 
     # ------------------------------------------------------------------ refresh
     def refresh_now(self) -> None:
         self._seconds_to_refresh = REFRESH_INTERVAL_SEC
-        self.countdown_label.setText('<span style="color: rgba(0,0,0,0.50);">Refresh in: refreshing...</span>')
         QApplication.processEvents()
         for _name, provider, card in self._providers:
             try:
@@ -471,7 +433,6 @@ class MainWindow(QMainWindow):
                 )
             card.update_data(data)
         self._refit()
-        self._update_countdown_label()
         self._assert_on_top()
 
     # ------------------------------------------------------------------ always on top

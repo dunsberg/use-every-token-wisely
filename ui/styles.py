@@ -135,19 +135,6 @@ def progress_chunk_qss(service: str, remaining_pct: float) -> str:
 
 
 WINDOW_QSS = """
-    QLabel#title {
-        color: rgba(0, 0, 0, 0.78);
-        font-size: 16px;
-        font-weight: bold;
-    }
-    QLabel#countdown {
-        color: rgba(0, 0, 0, 0.50);
-        font-size: 16px;
-        font-weight: bold;
-    }
-    QLabel#countdown[pulse="true"] {
-        color: #8b3df0;
-    }
     QMenu {
         background-color: rgba(255, 255, 255, 0.95);
         border: 1px solid rgba(0, 0, 0, 0.15);

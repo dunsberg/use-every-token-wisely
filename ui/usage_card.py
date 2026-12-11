@@ -155,37 +155,45 @@ class ServiceCard(QFrame):
         if self._collapsed == collapsed:
             return
         self._collapsed = collapsed
-        # Show/hide everything except the header.
+        # Show/hide everything except the service name.
         self._body.setVisible(not collapsed)
         if collapsed:
             self.plan_label.setText("")
+            self.credits_label.setVisible(False)
         else:
             # Restore on expand — will be re-applied by update_data.
             self.plan_label.setText(self._last_plan or "")
+            if self._last_credits:
+                self.credits_label.setVisible(True)
         self.collapseChanged.emit()
 
     def _build(self) -> None:
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 12, 14, 12)
-        layout.setSpacing(7)
+        layout.setContentsMargins(10, 8, 10, 8)
+        layout.setSpacing(5)
 
-        # --- Header: service name + plan (always visible) ---
+        # --- Header: service name | centered plan | credits (always visible) ---
         header = QHBoxLayout()
-        header.setSpacing(7)
+        header.setSpacing(6)
         self.name_label = QLabel(self._service)
         self.name_label.setObjectName("serviceName")
         self.plan_label = QLabel("")
         self.plan_label.setObjectName("planLabel")
+        self.plan_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.credits_label = QLabel("")
+        self.credits_label.setObjectName("creditsLabel")
         header.addWidget(self.name_label)
         header.addStretch(1)
         header.addWidget(self.plan_label)
+        header.addStretch(1)
+        header.addWidget(self.credits_label)
         layout.addLayout(header)
 
         # --- Body: progress bars + details (hidden when collapsed) ---
         self._body = QWidget()
         body_layout = QVBoxLayout(self._body)
         body_layout.setContentsMargins(0, 0, 0, 0)
-        body_layout.setSpacing(7)
+        body_layout.setSpacing(5)
 
         # --- 5-hour window ---
         self._bar_5h, self._detail_5h = self._make_window_row("5h", body_layout)
@@ -210,13 +218,6 @@ class ServiceCard(QFrame):
         self.free_label.setVisible(False)
         body_layout.addWidget(self.free_label)
 
-        # --- Credits balance (bottom of card) ---
-        self.credits_label = QLabel("")
-        self.credits_label.setObjectName("creditsLabel")
-        self.credits_label.setAlignment(Qt.AlignmentFlag.AlignRight)
-        self.credits_label.setVisible(False)
-        body_layout.addWidget(self.credits_label)
-
         # --- Error / status line ---
         self.error_label = QLabel("")
         self.error_label.setObjectName("errorLabel")
@@ -227,6 +228,7 @@ class ServiceCard(QFrame):
         layout.addWidget(self._body)
         self._last_model = ""
         self._last_plan = ""
+        self._last_credits = ""
 
     @property
     def is_free_plan(self) -> bool:
@@ -237,12 +239,15 @@ class ServiceCard(QFrame):
         row_widget = QWidget()
         row = QVBoxLayout(row_widget)
         row.setContentsMargins(0, 0, 0, 0)
-        row.setSpacing(3)
+        row.setSpacing(2)
         top = QHBoxLayout()
         top.setContentsMargins(0, 0, 0, 0)
         win_label = QLabel(label)
         win_label.setObjectName("windowLabel")
-        win_label.setFixedWidth(24)
+        # Short labels ("5h") get a narrow slot; longer ones ("CG 5h") need
+        # more room or Qt clips them.
+        label_width = 24 if len(label) <= 2 else 40
+        win_label.setFixedWidth(label_width)
         bar = ChunkProgressBar()
         bar.setRange(0, 1000)  # use 0..1000 for smoother rounding
         bar.setValue(0)
@@ -253,7 +258,7 @@ class ServiceCard(QFrame):
 
         detail = _ClickableLabel("")
         detail.setObjectName("detailLabel")
-        detail.setContentsMargins(30, 0, 0, 0)
+        detail.setContentsMargins(label_width + 6, 0, 0, 0)
         detail.setCursor(Qt.CursorShape.PointingHandCursor)
         detail.setToolTip("Click to toggle countdown / absolute reset time")
         detail.clicked.connect(self._toggle_time_format)
@@ -274,6 +279,7 @@ class ServiceCard(QFrame):
         if not self._collapsed:
             self.plan_label.setText(data.plan_type.upper() if data.plan_type else "")
         self._last_plan = data.plan_type.upper() if data.plan_type else ""
+        self._last_credits = data.credits or ""
 
         # --- Free plan / no quota: hide bars, show centered red italic label ---
         is_free = (
