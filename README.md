@@ -72,7 +72,7 @@ Contributions and bug reports are welcome at the [issues page](https://github.co
 
 ## Recent Update
 
-**Dec 2026** — A slimmer widget and Google support. The title and countdown lines are gone and the layout is tighter (~19% shorter); Antigravity (Gemini) joins as a service, reading quota straight from its local language server — including third-party Claude/GPT windows (CG rows), plan, and prompt/flow credits; plan names now sit right beside each service name (Kimi's new Omni tier included); and an always-on-top toggle was added to the right-click menu.
+**Dec 2026** — A slimmer widget and Google support. The title and countdown lines are gone and the layout is tighter (~19% shorter); Trae is out and Antigravity (Gemini) takes its place, reading quota straight from its local language server — including third-party Claude/GPT windows (CG rows), plan, and prompt/flow credits; plan names now sit right beside each service name (Kimi's new Omni tier included); and an always-on-top toggle was added to the right-click menu.
 
 ## License
 
