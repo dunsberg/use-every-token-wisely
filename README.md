@@ -32,7 +32,7 @@ For step-by-step instructions, desktop shortcuts, and boot auto-launch, see **[I
 - Shows usage windows for each service with reset countdowns (e.g. "resets in 3h 24m")
 - Refreshes automatically every 5 minutes (manual refresh via right-click)
 - System tray icon — find the widget after minimizing all windows
-- Translucent, frameless, stays on top — drag it wherever you want
+- Translucent, frameless, stays on top (toggleable) — drag it wherever you want
 - Collapsible cards — hide services you don't use
 - Percentage text turns red when you're below 10% remaining
 - Credits balance shown for Claude, ChatGPT, and Antigravity when available
@@ -52,7 +52,7 @@ No API keys to configure — credentials are read from each tool's existing loca
 ## Usage
 
 - **Drag** to move the widget (position is saved)
-- **Right-click** for menu: refresh, collapse/expand services, launch on startup, about, quit
+- **Right-click** for menu: refresh, collapse/expand services, launch on startup, always on top, about, quit
 - **System tray icon** (lightning bolt) — double-click to show the widget if it's hidden
 
 ## Requirements

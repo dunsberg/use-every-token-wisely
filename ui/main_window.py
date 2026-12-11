@@ -200,6 +200,8 @@ class MainWindow(QMainWindow):
         self._config = config
         self._seconds_to_refresh = REFRESH_INTERVAL_SEC
         self._drag_offset: QPoint | None = None
+        # Always-on-top is on by default; toggle lives in the right-click menu.
+        self._always_on_top = bool(self._config.get("always_on_top", True))
 
         # Per-service budget config.
         budgets = self._config.get("budgets", {})
@@ -229,12 +231,14 @@ class MainWindow(QMainWindow):
         self.refresh_now()
 
     # ------------------------------------------------------------------ window
+    def _window_flags(self) -> Qt.WindowType:
+        flags = Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool
+        if self._always_on_top:
+            flags |= Qt.WindowType.WindowStaysOnTopHint
+        return flags
+
     def _setup_window(self) -> None:
-        self.setWindowFlags(
-            Qt.WindowType.FramelessWindowHint
-            | Qt.WindowType.WindowStaysOnTopHint
-            | Qt.WindowType.Tool
-        )
+        self.setWindowFlags(self._window_flags())
         # Qt only sets WA_QuitOnClose for plain Qt.Window widgets — Tool
         # windows don't get it, so closing this window never emitted
         # lastWindowClosed and app.exec() ran forever as a zombie process
@@ -478,6 +482,8 @@ class MainWindow(QMainWindow):
         when another window is maximized or activated. SetWindowPos with
         HWND_TOPMOST re-asserts it at the OS level.
         """
+        if not self._always_on_top:
+            return
         if sys.platform != "win32":
             return
         # Skip while hidden (tray "Hide") — SWP_SHOWWINDOW would resurrect it.
@@ -497,6 +503,38 @@ class MainWindow(QMainWindow):
             )
         except Exception:
             pass
+
+    def _drop_from_top(self) -> None:
+        """Remove the OS-level topmost flag (Windows)."""
+        if sys.platform != "win32" or not self.isVisible():
+            return
+        try:
+            import ctypes
+            hwnd = int(self.winId())
+            HWND_NOTOPMOST = -2
+            SWP_NOMOVE = 0x0002
+            SWP_NOSIZE = 0x0001
+            SWP_NOACTIVATE = 0x0010
+            ctypes.windll.user32.SetWindowPos(
+                hwnd, HWND_NOTOPMOST, 0, 0, 0, 0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
+            )
+        except Exception:
+            pass
+
+    def _set_always_on_top(self, enabled: bool) -> None:
+        """Toggle always-on-top, persist the choice, apply it immediately."""
+        self._always_on_top = enabled
+        self._config["always_on_top"] = enabled
+        save_config(self._config)
+        # Rebuild the flags (setWindowFlags hides the window, so re-show),
+        # then move the OS-level z-order in the right direction.
+        self.setWindowFlags(self._window_flags())
+        self.show()
+        if enabled:
+            self._assert_on_top()
+        else:
+            self._drop_from_top()
 
     def showEvent(self, event) -> None:  # type: ignore[override]
         super().showEvent(event)
@@ -558,6 +596,15 @@ class MainWindow(QMainWindow):
             lambda checked=False: set_autostart(autostart_action.isChecked())
         )
         menu.addAction(autostart_action)
+
+        # Always-on-top toggle
+        topmost_action = QAction("📌 Always on top", menu)
+        topmost_action.setCheckable(True)
+        topmost_action.setChecked(self._always_on_top)
+        topmost_action.triggered.connect(
+            lambda checked=False: self._set_always_on_top(topmost_action.isChecked())
+        )
+        menu.addAction(topmost_action)
 
         menu.addSeparator()
 
