@@ -172,18 +172,16 @@ class ServiceCard(QFrame):
         layout.setContentsMargins(10, 8, 10, 8)
         layout.setSpacing(5)
 
-        # --- Header: service name | centered plan | credits (always visible) ---
+        # --- Header: "Service Plan" left · credits right (always visible) ---
         header = QHBoxLayout()
         header.setSpacing(6)
         self.name_label = QLabel(self._service)
         self.name_label.setObjectName("serviceName")
         self.plan_label = QLabel("")
         self.plan_label.setObjectName("planLabel")
-        self.plan_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.credits_label = QLabel("")
         self.credits_label.setObjectName("creditsLabel")
         header.addWidget(self.name_label)
-        header.addStretch(1)
         header.addWidget(self.plan_label)
         header.addStretch(1)
         header.addWidget(self.credits_label)

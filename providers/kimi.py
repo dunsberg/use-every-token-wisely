@@ -565,6 +565,14 @@ class KimiProvider(BaseProvider):
         # API when the desktop app credentials are available.
         desktop = self._fetch_desktop_stats()
         if desktop is not None:
+            # Subscription tier, e.g. "FEATURE_OMNI" → "Omni". The CLI
+            # payload no longer carries user.membership.level, so the
+            # desktop membership API is the remaining source.
+            if not data.plan_type:
+                feature = ((desktop.get("subscriptionBalance") or {}).get("feature")) or ""
+                if isinstance(feature, str) and feature.startswith("FEATURE_"):
+                    data.plan_type = feature.removeprefix("FEATURE_").replace("_", " ").title()
+
             total = self._total_window(desktop)
             if total is not None:
                 data.extra_windows.append(total)
