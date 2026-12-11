@@ -408,10 +408,11 @@ class MainWindow(QMainWindow):
         self._refresh_timer.start(COUNTDOWN_TICK_MS)
 
         # Periodically re-assert topmost — Windows loses it when other
-        # windows are maximized or activated.
+        # windows are maximized or activated, and topmost windows can still
+        # be covered by other topmost windows.
         self._topmost_timer = QTimer(self)
         self._topmost_timer.timeout.connect(self._assert_on_top)
-        self._topmost_timer.start(10000)  # every 10 seconds
+        self._topmost_timer.start(5000)  # every 5 seconds
 
     def _on_refresh_tick(self) -> None:
         self._seconds_to_refresh -= 1
@@ -437,11 +438,14 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------------ always on top
     def _assert_on_top(self) -> None:
-        """Force the window to stay on top using the Windows native API.
+        """Force the window to the front of the topmost band (Windows).
 
         Qt's WindowStaysOnTopHint is unreliable on Windows — it gets lost
-        when another window is maximized or activated. SetWindowPos with
-        HWND_TOPMOST re-asserts it at the OS level.
+        when another window is maximized or activated. And calling
+        SetWindowPos(HWND_TOPMOST) on a window that is ALREADY topmost is a
+        no-op for ordering, so another topmost window covering us would
+        stay in front forever. HWND_TOP is the fix: it moves the window to
+        the front of its band without activating it (no focus stealing).
         """
         if not self._always_on_top:
             return
@@ -454,14 +458,20 @@ class MainWindow(QMainWindow):
             import ctypes
             hwnd = int(self.winId())
             HWND_TOPMOST = -1
+            HWND_TOP = 0
+            GWL_EXSTYLE = -20
+            WS_EX_TOPMOST = 0x00000008
             SWP_NOMOVE = 0x0002
             SWP_NOSIZE = 0x0001
             SWP_NOACTIVATE = 0x0010
             SWP_SHOWWINDOW = 0x0040
-            ctypes.windll.user32.SetWindowPos(
-                hwnd, HWND_TOPMOST, 0, 0, 0, 0,
-                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW,
-            )
+            flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW
+            user32 = ctypes.windll.user32
+            if user32.GetWindowLongW(hwnd, GWL_EXSTYLE) & WS_EX_TOPMOST:
+                # Already topmost: just reclaim the front of the band.
+                user32.SetWindowPos(hwnd, HWND_TOP, 0, 0, 0, 0, flags)
+            else:
+                user32.SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, flags)
         except Exception:
             pass
 
