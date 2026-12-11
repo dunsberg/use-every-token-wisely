@@ -70,6 +70,10 @@ No API keys to configure — credentials are read from each tool's existing loca
 
 Contributions and bug reports are welcome at the [issues page](https://github.com/dunsberg/use-every-token-wisely/issues).
 
+## Recent Update
+
+**Dec 2026** — A slimmer widget and Google support. The title and countdown lines are gone and the layout is tighter (~19% shorter); Antigravity (Gemini) joins as a service, reading quota straight from its local language server — including third-party Claude/GPT windows (CG rows), plan, and prompt/flow credits; plan names now sit right beside each service name (Kimi's new Omni tier included); and an always-on-top toggle was added to the right-click menu.
+
 ## License
 
 MIT — see [LICENSE](LICENSE)
