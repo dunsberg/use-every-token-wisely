@@ -251,7 +251,9 @@ class MainWindow(QMainWindow):
         if IS_MAC:
             self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
 
-        root = FrostedFrame(radius=16)
+        # Radius 8 matches Windows 11's DWM corner curve so the painted
+        # outline hugs the system-rounded corners.
+        root = FrostedFrame(radius=8)
         root.setStyleSheet(styles.WINDOW_QSS)
         layout = QVBoxLayout(root)
         layout.setContentsMargins(12, 10, 12, 10)
@@ -502,15 +504,47 @@ class MainWindow(QMainWindow):
         # then move the OS-level z-order in the right direction.
         self.setWindowFlags(self._window_flags())
         self.show()
+        self._apply_round_corners()  # new HWND after setWindowFlags
         if enabled:
             self._assert_on_top()
         else:
             self._drop_from_top()
 
+    def _apply_round_corners(self) -> None:
+        """Ask DWM for system-rounded window corners (Windows 11+).
+
+        The frosted outline is round, but the window rect itself is square,
+        so the corner triangles still render. DWM masks them away with a
+        proper anti-aliased curve — no translucent-window tricks needed.
+        """
+        if sys.platform != "win32":
+            return
+        try:
+            if sys.getwindowsversion().build < 22000:
+                return  # Windows 10: no DWM corner preference — keep square.
+        except AttributeError:
+            return
+        try:
+            import ctypes
+            hwnd = int(self.winId())
+            DWMWA_WINDOW_CORNER_PREFERENCE = 33
+            DWMWCP_ROUND = 2
+            pref = ctypes.c_int(DWMWCP_ROUND)
+            ctypes.windll.dwmapi.DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_WINDOW_CORNER_PREFERENCE,
+                ctypes.byref(pref),
+                ctypes.sizeof(pref),
+            )
+        except Exception:
+            pass
+
     def showEvent(self, event) -> None:  # type: ignore[override]
         super().showEvent(event)
-        # Assert topmost shortly after show, once the HWND is created.
+        # Assert topmost + round corners shortly after show, once the HWND
+        # is created.
         QTimer.singleShot(100, self._assert_on_top)
+        QTimer.singleShot(100, self._apply_round_corners)
 
     # ------------------------------------------------------------------ drag
     def mousePressEvent(self, event: QMouseEvent) -> None:
