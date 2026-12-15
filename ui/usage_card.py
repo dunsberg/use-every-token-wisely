@@ -242,9 +242,9 @@ class ServiceCard(QFrame):
         top.setContentsMargins(0, 0, 0, 0)
         win_label = QLabel(label)
         win_label.setObjectName("windowLabel")
-        # Short labels ("5h") get a narrow slot; longer ones ("CG 5h") need
-        # more room or Qt clips them.
-        label_width = 24 if len(label) <= 2 else 40
+        # One uniform slot for every row ("5h", "CG5", "30d"...) so all
+        # progress bars share the same left edge.
+        label_width = 32
         win_label.setFixedWidth(label_width)
         bar = ChunkProgressBar()
         bar.setRange(0, 1000)  # use 0..1000 for smoother rounding

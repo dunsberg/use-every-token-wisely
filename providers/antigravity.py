@@ -136,7 +136,9 @@ class AntigravityProvider(BaseProvider):
             for bucket in buckets:
                 ws = self._bucket_to_window(bucket, "")
                 if ws is not None:
-                    ws.label = f"{prefix} {ws.label}"
+                    # "5h"/"7d" → "CG5"/"CG7": short enough for the uniform
+                    # label slot, keeps the CG group readable.
+                    ws.label = f"{prefix}{ws.label[:-1]}"
                     extras.append(ws)
 
         for bucket in main_group or []:
@@ -149,7 +151,7 @@ class AntigravityProvider(BaseProvider):
                 data.window_7d = ws
         # 5h row first, then 7d, matching the fixed slots above.
         data.extra_windows = sorted(
-            extras, key=lambda w: 0 if w.label.endswith("5h") else 1
+            extras, key=lambda w: 0 if w.label.endswith(("5h", "5")) else 1
         )
 
         # Plan name + remaining monthly credits come from the status call.

@@ -613,7 +613,7 @@ class KimiProvider(BaseProvider):
             return None
         used_pct = float(balance.get("amountUsedRatio")) * 100
         return WindowStats(
-            label="Total",
+            label="30d",
             percent=used_pct,
             budget=100,
             used=int(round(used_pct)),
