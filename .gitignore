@@ -29,3 +29,6 @@ Thumbs.db
 verify.py
 screenshot_test.py
 .single-instance.lock
+
+# Branded interpreter copy (local build artifact, not source)
+UseEveryTokenWisely.exe

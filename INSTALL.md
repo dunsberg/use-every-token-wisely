@@ -25,6 +25,8 @@ python create_shortcut.py
 
 To auto-start on boot: right-click the widget → **Launch on startup**.
 
+On Windows the shortcut launches a renamed copy of `pythonw.exe` (`UseEveryTokenWisely.exe`, created automatically in the project folder). It runs the same Python, but Task Manager shows it under the widget's own name instead of yet another "Python".
+
 ## macOS
 
 ```bash
